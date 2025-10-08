@@ -1,14 +1,23 @@
 import { Component } from '@angular/core';
 import { TaskService, Task } from '../TaskService/task-service';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-task-list',
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './task-list.html',
   styleUrls: ['./task-list.css']
 })
 export class TaskList {
+  newTask: string = '';
+
+    addTask() {
+    if (this.newTask.trim()) {
+      this.taskService.addTask(this.newTask.trim());
+      this.newTask = '';
+    }
+  }
   constructor(public taskService: TaskService) {}
 
   filter: 'all' | 'completed' | 'pending' = 'all';
@@ -41,5 +50,9 @@ export class TaskList {
 
   toggleTask(id: number) {
     this.taskService.toggleTask(id);
+  }
+
+  deleteTask(id: number) {
+    this.taskService.deleteTask(id);
   }
 }

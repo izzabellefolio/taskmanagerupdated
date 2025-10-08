@@ -1,47 +1,83 @@
-<ul class="nav nav-tabs mb-3">
-  <li class="nav-item">
-    <button class="nav-link"
-            [class.active]="filter === 'all'"
-            (click)="setFilter('all')">
-      All
-    </button>
-  </li>
-  <li class="nav-item">
-    <button class="nav-link"
-            [class.active]="filter === 'completed'"
-            (click)="setFilter('completed')">
-      Completed
-    </button>
-  </li>
-  <li class="nav-item">
-    <button class="nav-link"
-            [class.active]="filter === 'pending'"
-            (click)="setFilter('pending')">
-      Pending
-    </button>
-  </li>
-</ul>
+<section class="task-card card p-3" (keyup.enter)="addTask()">
+  <!-- Header -->
+  <div class="d-flex align-items-center gap-3 mb-3 header-row">
+    <h2 class="mb-0">My Tasks</h2>
 
-<div *ngIf="tasks.length === 0" class="alert alert-warning text-center">
-  <span *ngIf="filter === 'all'">No tasks added yet.</span>
-  <span *ngIf="filter === 'completed'">No completed tasks yet.</span>
-  <span *ngIf="filter === 'pending'">No pending tasks yet.</span>
-</div>
+    <div class="ms-auto text-end stats">
+      <div class="small text-muted">
+        Total: <strong>{{ tasks.length }}</strong>
+      </div>
+      <div class="small text-muted">
+        Done: <strong>{{ completedCount() }}</strong>
+      </div>
+      <div class="small text-muted">
+        Remaining: <strong>{{ pendingCount() }}</strong>
+      </div>
+    </div>
+  </div>
 
-<ul class="list-group">
-  <li *ngFor="let task of tasks"
-      class="list-group-item d-flex align-items-center">
+  <!-- Input Row -->
+  <div class="input-row d-flex gap-2 mb-3">
     <input
-      type="checkbox"
-      class="form-check-input me-2"
-      [checked]="task.completed"
-      (change)="toggleTask(task.id)" />
-    <span [ngClass]="{'text-decoration-line-through text-muted': task.completed}">
-      {{ task.title }}
-    </span>
-  </li>
-</ul>
+      [(ngModel)]="newTask"
+      type="text"
+      class="form-control"
+      placeholder="What do you need to do?"
+    />
+    <button
+      type="button"
+      class="btn btn-success add-btn"
+      (click)="addTask()"
+    >
+      + Add
+    </button>
+  </div>
 
-<footer class="mt-5 fw-bold sticky-bottom bg-white p-2 border-top">
-  Total tasks: {{ tasks.length }} | Completed: {{ completedCount() }} | Pending: {{ pendingCount() }}
-</footer>
+  <!-- Tasks List -->
+  <div class="tasks-section">
+    <ul class="list-group tasks-list">
+      <!-- Empty State -->
+      <li
+        *ngIf="tasks.length === 0"
+        class="list-group-item text-center text-muted py-4"
+      >
+      <div class="alert alert-info mb-0" role="alert">
+        No tasks yet — add your first task above.
+      </div>
+        
+      </li>
+
+      <!-- Task Items -->
+      <li
+        *ngFor="let task of tasks"
+        class="list-group-item d-flex align-items-center task-item"
+      >
+        <input
+          type="checkbox"
+          class="form-check-input me-3"
+          [checked]="task.completed"
+          (change)="toggleTask(task.id)"
+        />
+
+        <div class="task-body flex-grow-1">
+          <div
+            class="title"
+            [ngClass]="{ 'completed': task.completed }"
+          >
+            {{ task.title }}
+          </div>
+        </div>
+
+        <div class="ms-auto actions d-flex gap-2">
+          <button
+            type="button"
+            class="btn bg-danger btn-sm delete-btn text-white"
+            (click)="deleteTask(task.id)"
+          >
+            Delete
+          </button>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
